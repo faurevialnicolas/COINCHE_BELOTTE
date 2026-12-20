@@ -1975,6 +1975,14 @@
         <!-- Tableau / Cartes classement -->
         <section class="card stack">
           <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <h2 class="card-title">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+                Classement individuel
+                <span class="badge badge-accent tabular" id="ranking-count-badge">0</span>
+              </h2>
+              <p class="card-subtitle">Cliquez sur un en-tête de colonne pour trier, ou sur un joueur pour ouvrir son profil.</p>
+            </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;" class="export-actions-group">
               <button type="button" class="btn btn-sm btn-primary" id="btn-export-pdf" title="Télécharger un fichier PDF portable du classement">
                 <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
@@ -3346,7 +3354,7 @@
         const container = document.getElementById('ranking-container');
         const badge = document.getElementById('ranking-count-badge');
         const players = getSortedPlayers(true);
-        badge.textContent = players.length;
+        if (badge) badge.textContent = players.length;
 
         if (players.length === 0) {
           container.innerHTML = '<div class="empty-state">Aucun joueur ne remplit les filtres actuels. Abaissez « Parties min. » pour tous les afficher.</div>';
@@ -5304,6 +5312,8 @@
           recomputeAll();
           saveToStorage();
           renderApp();
+          showToast('Mode de dédoublonnage mis à jour.', 'info', 2200);
+        });
         document.getElementById('btn-export-pdf').addEventListener('click', exportLeaderboardPDF);
         document.getElementById('btn-export-csv').addEventListener('click', exportLeaderboardCSV);
         document.getElementById('btn-print-ranking').addEventListener('click', printRankingView);
