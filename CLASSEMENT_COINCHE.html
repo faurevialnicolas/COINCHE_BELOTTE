@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Classement Belote Contrée</title>
+    <title>Classement Belote Contrée - 27 Parties</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         /* Style minimaliste noir et blanc façon Excel */
         body {
@@ -55,8 +55,7 @@
             border: 2px solid #000000;
         }
 
-        th,
-        td {
+        th, td {
             border: 1px solid #000000;
             padding: 0;
             text-align: center;
@@ -116,7 +115,6 @@
             -webkit-appearance: none;
             margin: 0;
         }
-
         input[type="number"] {
             -moz-appearance: textfield;
         }
@@ -165,81 +163,68 @@
                 size: A4 landscape;
                 margin: 5mm;
             }
-
             .toolbar {
                 display: none;
             }
-
             body {
                 margin: 0;
                 padding: 0;
             }
-
             h1 {
                 font-size: 14px;
                 margin: 0 0 6px 0;
             }
-
             .table-wrapper {
                 overflow: visible;
                 width: 100%;
             }
-
             table {
                 width: 100%;
                 min-width: 0;
                 table-layout: fixed;
             }
-
-            th,
-            td {
+            th, td {
                 height: 22px;
                 font-size: 8px;
                 padding: 1px;
             }
-
             .col-date-name {
                 width: 90px;
                 min-width: 90px;
             }
-
             .col-partie {
                 width: auto;
                 min-width: 0;
             }
-
             .col-total {
                 width: 45px;
                 min-width: 45px;
             }
-
             .col-rank {
                 width: 50px;
                 min-width: 50px;
             }
-
             input[type="text"],
             input[type="number"],
             input[type="date"] {
                 font-size: 8px;
                 padding: 1px;
             }
-
             .sticky-col {
                 position: static;
             }
         }
     </style>
 </head>
-
 <body>
 
-    <h1>Feuille de Classement - Belote Contrée</h1>
+    <h1>Feuille de Classement - Belote Contrée (27 Parties)</h1>
 
     <div class="toolbar">
         <button type="button" onclick="resetScores()">Effacer les scores</button>
         <button type="button" onclick="resetAll()">Tout effacer</button>
         <button type="button" onclick="window.print()">Imprimer</button>
+        <button type="button" onclick="telechargerPNG()">Télécharger en photo (PNG)</button>
     </div>
 
     <div class="table-wrapper">
@@ -404,8 +389,21 @@
             calculateTotalsAndRanks();
         }
 
+        // Télécharger le tableau en image PNG haute qualité
+        function telechargerPNG() {
+            const table = document.getElementById('beloteTable2');
+            html2canvas(table, {
+                backgroundColor: '#ffffff',
+                scale: 2
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'classement_27_parties_belote.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+
         window.onload = initTable;
     </script>
 </body>
-
 </html>

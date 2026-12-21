@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Classement Belote Contrée - Tournois</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         /* Style minimaliste noir et blanc façon Excel */
         body {
@@ -138,6 +139,12 @@
         .col-rank {
             width: 90px;
         }
+
+        @media print {
+            .toolbar {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body>
@@ -148,6 +155,7 @@
         <button type="button" onclick="resetScores()">Effacer les scores</button>
         <button type="button" onclick="resetAll()">Tout effacer</button>
         <button type="button" onclick="window.print()">Imprimer</button>
+        <button type="button" onclick="telechargerPNG()">Télécharger en photo (PNG)</button>
     </div>
 
     <div class="table-wrapper">
@@ -324,6 +332,20 @@
             const inputs = document.querySelectorAll('#tableBody input');
             inputs.forEach(input => input.value = '');
             calculateTotalsAndRanks();
+        }
+
+        // Télécharger le tableau en image PNG haute qualité
+        function telechargerPNG() {
+            const table = document.getElementById('beloteTable');
+            html2canvas(table, {
+                backgroundColor: '#ffffff',
+                scale: 2
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'tournoi_belote.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
         }
 
         window.onload = initTable;
