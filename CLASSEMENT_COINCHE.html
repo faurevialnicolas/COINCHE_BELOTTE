@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classement Belote Contrée</title>
+    <style>
+        /* Style minimaliste noir et blanc façon Excel */
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #ffffff;
+            color: #000000;
+            margin: 10px;
+            padding: 0;
+        }
+
+        h1 {
+            font-size: 18px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .toolbar {
+            margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        button {
+            background-color: #ffffff;
+            color: #000000;
+            border: 1px solid #000000;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #e0e0e0;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 1450px;
+            border: 2px solid #000000;
+        }
+
+        th,
+        td {
+            border: 1px solid #000000;
+            padding: 0;
+            text-align: center;
+            height: 32px;
+            font-size: 12px;
+        }
+
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+            padding: 4px 2px;
+        }
+
+        /* Bordures épaisses pour délimiter les sections */
+        .border-left-thick {
+            border-left: 2px solid #000000 !important;
+        }
+
+        .border-right-thick {
+            border-right: 2px solid #000000 !important;
+        }
+
+        .border-bottom-thick {
+            border-bottom: 2px solid #000000 !important;
+        }
+
+        /* Champs de saisie intégrés comme des cellules Excel */
+        input[type="text"],
+        input[type="number"],
+        input[type="date"] {
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            border: none;
+            outline: none;
+            padding: 2px 3px;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            background-color: transparent;
+            color: #000000;
+            text-align: center;
+        }
+
+        input.name-input {
+            text-align: left;
+            font-weight: bold;
+            padding-left: 6px;
+        }
+
+        input:focus {
+            background-color: #e8e8e8;
+        }
+
+        /* Masquer les flèches sur les champs numériques */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .readonly-cell {
+            font-weight: bold;
+            background-color: #fafafa;
+            padding: 4px;
+        }
+
+        .col-date-name {
+            width: 140px;
+            min-width: 140px;
+        }
+
+        .col-partie {
+            width: 44px;
+            min-width: 44px;
+        }
+
+        .col-total {
+            width: 75px;
+            min-width: 75px;
+        }
+
+        .col-rank {
+            width: 85px;
+            min-width: 85px;
+        }
+
+        /* Fixer la colonne Prénom lors du défilement horizontal */
+        .sticky-col {
+            position: sticky;
+            left: 0;
+            background-color: #ffffff;
+            z-index: 2;
+        }
+
+        th.sticky-col {
+            background-color: #f2f2f2;
+            z-index: 3;
+        }
+
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 5mm;
+            }
+
+            .toolbar {
+                display: none;
+            }
+
+            body {
+                margin: 0;
+                padding: 0;
+            }
+
+            h1 {
+                font-size: 14px;
+                margin: 0 0 6px 0;
+            }
+
+            .table-wrapper {
+                overflow: visible;
+                width: 100%;
+            }
+
+            table {
+                width: 100%;
+                min-width: 0;
+                table-layout: fixed;
+            }
+
+            th,
+            td {
+                height: 22px;
+                font-size: 8px;
+                padding: 1px;
+            }
+
+            .col-date-name {
+                width: 90px;
+                min-width: 90px;
+            }
+
+            .col-partie {
+                width: auto;
+                min-width: 0;
+            }
+
+            .col-total {
+                width: 45px;
+                min-width: 45px;
+            }
+
+            .col-rank {
+                width: 50px;
+                min-width: 50px;
+            }
+
+            input[type="text"],
+            input[type="number"],
+            input[type="date"] {
+                font-size: 8px;
+                padding: 1px;
+            }
+
+            .sticky-col {
+                position: static;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Feuille de Classement - Belote Contrée</h1>
+
+    <div class="toolbar">
+        <button type="button" onclick="resetScores()">Effacer les scores</button>
+        <button type="button" onclick="resetAll()">Tout effacer</button>
+        <button type="button" onclick="window.print()">Imprimer</button>
+    </div>
+
+    <div class="table-wrapper">
+        <table id="beloteTable2">
+            <thead>
+                <!-- Ligne 1 : Date + Titre général des 27 parties + Total + Classement -->
+                <tr>
+                    <th class="col-date-name border-right-thick border-bottom-thick sticky-col">
+                        <input type="date" id="tournamentDate" title="Date du tournoi">
+                    </th>
+                    <th colspan="27" class="border-left-thick border-right-thick">PARTIES JOUÉES (1 à 27)</th>
+                    <th rowspan="2" class="col-total border-left-thick border-bottom-thick">TOTAL</th>
+                    <th rowspan="2" class="col-rank border-left-thick border-bottom-thick">CLASSEMENT</th>
+                </tr>
+                <!-- Ligne 2 : PRÉNOM + Numéros des 27 parties (générés par JS) -->
+                <tr id="headerPartiesRow" class="border-bottom-thick">
+                    <th class="border-right-thick sticky-col">PRÉNOM</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- Les 12 lignes des joueurs seront générées ici par JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const NUM_PLAYERS = 12;
+        const NUM_PARTIES = 27;
+
+        // Initialisation du tableau au chargement
+        function initTable() {
+            const headerRow = document.getElementById('headerPartiesRow');
+            const tbody = document.getElementById('tableBody');
+
+            // Mettre la date du jour par défaut
+            const dateInput = document.getElementById('tournamentDate');
+            if (!dateInput.value) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.value = today;
+            }
+
+            // Générer les en-têtes P1 à P27
+            for (let p = 1; p <= NUM_PARTIES; p++) {
+                const th = document.createElement('th');
+                th.className = 'col-partie';
+                if (p === 1) th.classList.add('border-left-thick');
+                if (p === NUM_PARTIES) th.classList.add('border-right-thick');
+                th.textContent = `P${p}`;
+                headerRow.appendChild(th);
+            }
+
+            tbody.innerHTML = '';
+
+            // Générer les 12 lignes des joueurs
+            for (let i = 0; i < NUM_PLAYERS; i++) {
+                const tr = document.createElement('tr');
+                tr.dataset.rowIndex = i;
+
+                // Colonne Prénom (fixée à gauche lors du scroll)
+                const tdName = document.createElement('td');
+                tdName.className = 'border-right-thick sticky-col';
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.className = 'name-input';
+                nameInput.placeholder = `Joueur ${i + 1}`;
+                nameInput.addEventListener('input', calculateTotalsAndRanks);
+                tdName.appendChild(nameInput);
+                tr.appendChild(tdName);
+
+                // 27 colonnes de parties
+                for (let p = 1; p <= NUM_PARTIES; p++) {
+                    const tdScore = document.createElement('td');
+                    if (p === 1) tdScore.classList.add('border-left-thick');
+                    if (p === NUM_PARTIES) tdScore.classList.add('border-right-thick');
+
+                    const scoreInput = document.createElement('input');
+                    scoreInput.type = 'number';
+                    scoreInput.className = 'score-input';
+                    scoreInput.addEventListener('input', calculateTotalsAndRanks);
+                    tdScore.appendChild(scoreInput);
+                    tr.appendChild(tdScore);
+                }
+
+                // Colonne Total
+                const tdTotal = document.createElement('td');
+                tdTotal.className = 'readonly-cell border-left-thick total-cell';
+                tdTotal.textContent = '';
+                tr.appendChild(tdTotal);
+
+                // Colonne Classement
+                const tdRank = document.createElement('td');
+                tdRank.className = 'readonly-cell border-left-thick rank-cell';
+                tdRank.textContent = '';
+                tr.appendChild(tdRank);
+
+                tbody.appendChild(tr);
+            }
+        }
+
+        // Calcul des totaux et du classement (du plus grand au plus petit)
+        function calculateTotalsAndRanks() {
+            const rows = Array.from(document.querySelectorAll('#tableBody tr'));
+            const playersData = [];
+
+            rows.forEach((row) => {
+                const scoreInputs = Array.from(row.querySelectorAll('.score-input'));
+                const totalCell = row.querySelector('.total-cell');
+                const rankCell = row.querySelector('.rank-cell');
+
+                let total = 0;
+                let hasAnyScore = false;
+
+                scoreInputs.forEach((input) => {
+                    const rawValue = input.value.trim();
+                    if (rawValue !== '') {
+                        const val = parseFloat(rawValue);
+                        if (!isNaN(val)) {
+                            total += val;
+                            hasAnyScore = true;
+                        }
+                    }
+                });
+
+                if (hasAnyScore) {
+                    totalCell.textContent = total;
+                    playersData.push({
+                        row: row,
+                        total: total,
+                        rankCell: rankCell
+                    });
+                } else {
+                    totalCell.textContent = '';
+                    rankCell.textContent = '';
+                }
+            });
+
+            // Tri décroissant (du plus grand au plus petit)
+            playersData.sort((a, b) => b.total - a.total);
+
+            // Attribution des rangs avec gestion des ex-aequo
+            for (let i = 0; i < playersData.length; i++) {
+                const rank = i + 1;
+                if (i > 0 && playersData[i].total === playersData[i - 1].total) {
+                    playersData[i].rankCell.textContent = playersData[i - 1].rankCell.textContent;
+                } else {
+                    playersData[i].rankCell.textContent = rank === 1 ? '1er' : `${rank}e`;
+                }
+            }
+        }
+
+        // Effacer uniquement les scores (garde les prénoms et la date)
+        function resetScores() {
+            const scoreInputs = document.querySelectorAll('.score-input');
+            scoreInputs.forEach(input => input.value = '');
+            calculateTotalsAndRanks();
+        }
+
+        // Tout effacer (prénoms + scores)
+        function resetAll() {
+            const inputs = document.querySelectorAll('#tableBody input');
+            inputs.forEach(input => input.value = '');
+            calculateTotalsAndRanks();
+        }
+
+        window.onload = initTable;
+    </script>
+</body>
+
+</html>
