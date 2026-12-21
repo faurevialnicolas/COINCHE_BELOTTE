@@ -6,14 +6,14 @@ Les deux fichiers fonctionnent directement dans un navigateur web, sans installa
 
 ## Contenu du projet
 
-### 1. `belote_tournoi_1.html` — Format Tournois / Manches
+### 1. `TOURNOI_COINCHE.html` — Format Tournois / Manches
 Tableau conçu pour un tournoi structuré en 3 tournois de 3 manches :
 - **Date** en haut à gauche
 - **12 lignes** pour inscrire les prénoms des joueurs
 - **3 Tournois** (Tournoi 1, Tournoi 2, Tournoi 3), chacun divisé en **3 manches** (M1, M2, M3)
 - **Total** et **Classement** calculés automatiquement en temps réel (du plus grand au plus petit, même si certaines manches ou tournois restent vides)
 
-### 2. `belote_tournoi_2.html` — Format 27 Parties
+### 2. `CLASSEMENT_COINCHE.html` — Format 27 Parties
 Tableau conçu pour un suivi partie par partie :
 - **Date** en haut à gauche
 - **12 lignes** pour inscrire les prénoms des joueurs
