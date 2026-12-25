@@ -140,6 +140,10 @@
             width: 90px;
         }
 
+        .col-avg {
+            width: 85px;
+        }
+
         @media print {
             .toolbar {
                 display: none;
@@ -152,6 +156,8 @@
     <h1>Feuille de Classement - Belote Contrée (Tournois 1, 2, 3)</h1>
 
     <div class="toolbar">
+        <button type="button" onclick="fillEmptyWithAverage()">Remplir les trous (moyenne)</button>
+        <button type="button" onclick="undoAutoFill()">Annuler remplissage moyennes</button>
         <button type="button" onclick="resetScores()">Effacer les scores</button>
         <button type="button" onclick="resetAll()">Tout effacer</button>
         <button type="button" onclick="window.print()">Imprimer</button>
@@ -171,6 +177,7 @@
                     <th colspan="3" class="border-left-thick border-right-thick">TOURNOI 3</th>
                     <th rowspan="2" class="col-total border-left-thick border-bottom-thick">TOTAL</th>
                     <th rowspan="2" class="col-rank border-left-thick border-bottom-thick">CLASSEMENT</th>
+                    <th rowspan="2" class="col-avg border-left-thick border-bottom-thick">MOY. /<br>MANCHE</th>
                 </tr>
                 <!-- Ligne 2 : Prénom + Manches -->
                 <tr class="border-bottom-thick">
@@ -241,7 +248,11 @@
                     const scoreInput = document.createElement('input');
                     scoreInput.type = 'number';
                     scoreInput.className = 'score-input';
-                    scoreInput.addEventListener('input', calculateTotalsAndRanks);
+                    scoreInput.dataset.col = r;
+                    scoreInput.addEventListener('input', function() {
+                        delete this.dataset.autoFilled;
+                        calculateTotalsAndRanks();
+                    });
                     tdScore.appendChild(scoreInput);
                     tr.appendChild(tdScore);
                 }
@@ -258,6 +269,12 @@
                 tdRank.textContent = '';
                 tr.appendChild(tdRank);
 
+                // Colonne Moyenne par manche
+                const tdAvg = document.createElement('td');
+                tdAvg.className = 'readonly-cell border-left-thick avg-cell';
+                tdAvg.textContent = '';
+                tr.appendChild(tdAvg);
+
                 tbody.appendChild(tr);
             }
         }
@@ -272,8 +289,10 @@
                 const scoreInputs = Array.from(row.querySelectorAll('.score-input'));
                 const totalCell = row.querySelector('.total-cell');
                 const rankCell = row.querySelector('.rank-cell');
+                const avgCell = row.querySelector('.avg-cell');
 
                 let total = 0;
+                let countScores = 0;
                 let hasAnyScore = false;
 
                 scoreInputs.forEach((input) => {
@@ -282,6 +301,7 @@
                         const val = parseFloat(rawValue);
                         if (!isNaN(val)) {
                             total += val;
+                            countScores++;
                             hasAnyScore = true;
                         }
                     }
@@ -290,7 +310,9 @@
                 const hasName = nameInput.value.trim() !== '';
 
                 if (hasAnyScore) {
-                    totalCell.textContent = total;
+                    totalCell.textContent = Number.isInteger(total) ? total : total.toFixed(1);
+                    const avg = total / countScores;
+                    avgCell.textContent = Number.isInteger(avg) ? avg : avg.toFixed(1);
                     playersData.push({
                         row: row,
                         total: total,
@@ -300,9 +322,11 @@
                     // Si un joueur est inscrit mais n'a encore aucun score
                     totalCell.textContent = '';
                     rankCell.textContent = '';
+                    avgCell.textContent = '';
                 } else {
                     totalCell.textContent = '';
                     rankCell.textContent = '';
+                    avgCell.textContent = '';
                 }
             });
 
@@ -323,14 +347,63 @@
         // Effacer uniquement les scores (garde les prénoms et la date)
         function resetScores() {
             const scoreInputs = document.querySelectorAll('.score-input');
-            scoreInputs.forEach(input => input.value = '');
+            scoreInputs.forEach(input => {
+                input.value = '';
+                delete input.dataset.autoFilled;
+            });
+            calculateTotalsAndRanks();
+        }
+
+        // Remplir les cases vides des joueurs inscrits avec la moyenne verticale de chaque manche
+        function fillEmptyWithAverage() {
+            const rows = Array.from(document.querySelectorAll('#tableBody tr'));
+            for (let col = 0; col < TOTAL_ROUNDS; col++) {
+                let sum = 0;
+                let count = 0;
+
+                rows.forEach(row => {
+                    const input = row.querySelector(`.score-input[data-col="${col}"]`);
+                    if (input && input.value.trim() !== '') {
+                        const val = parseFloat(input.value);
+                        if (!isNaN(val)) {
+                            sum += val;
+                            count++;
+                        }
+                    }
+                });
+
+                if (count > 0) {
+                    const avg = Math.round(sum / count);
+                    rows.forEach(row => {
+                        const name = row.querySelector('.name-input').value.trim();
+                        const input = row.querySelector(`.score-input[data-col="${col}"]`);
+                        if (name !== '' && input && input.value.trim() === '') {
+                            input.value = avg;
+                            input.dataset.autoFilled = 'true';
+                        }
+                    });
+                }
+            }
+            calculateTotalsAndRanks();
+        }
+
+        // Annuler le remplissage automatique des moyennes
+        function undoAutoFill() {
+            const autoInputs = document.querySelectorAll('.score-input[data-auto-filled="true"]');
+            autoInputs.forEach(input => {
+                input.value = '';
+                delete input.dataset.autoFilled;
+            });
             calculateTotalsAndRanks();
         }
 
         // Tout effacer (prénoms + scores)
         function resetAll() {
             const inputs = document.querySelectorAll('#tableBody input');
-            inputs.forEach(input => input.value = '');
+            inputs.forEach(input => {
+                input.value = '';
+                delete input.dataset.autoFilled;
+            });
             calculateTotalsAndRanks();
         }
 
